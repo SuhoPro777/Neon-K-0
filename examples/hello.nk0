@@ -1,0 +1,114 @@
+// ═══════════════════════════════════════════════════════
+//  Neon K-0 — Hello World + Syscall namunasi
+//  Fayl: hello.ast
+// ═══════════════════════════════════════════════════════
+
+// ─── Syscall macro'lari ──────────────────────────────────
+//  Linux x86_64 syscall raqamlari:
+//    1  = write(fd, buf, size)
+//    60 = exit(code)
+
+macro write(fd, buf, size) {
+    rax = 1          // sys_write
+    rdi = fd         // file descriptor
+    rsi = buf        // buffer pointer
+    rdx = size       // byte count
+    syscall
+}
+
+macro exit(code) {
+    rax = 60         // sys_exit
+    rdi = code       // exit code
+    syscall
+}
+
+macro newline() {
+    nl: ptr = "\n"
+    write(1, nl, 1)
+}
+
+// ─── Yordamchi funksiyalar ───────────────────────────────
+
+// stdout ga yozish (fd=1)
+fn print(msg: ptr, len: i64) {
+    write(1, msg, len)
+}
+
+// stderr ga yozish (fd=2)
+fn eprint(msg: ptr, len: i64) {
+    rax = 1
+    rdi = 2
+    rsi = msg
+    rdx = len
+    syscall
+}
+
+// ─── Low-level: to'g'ridan asm bilan chiqish ─────────────
+
+fn raw_hello() {
+    asm {
+        mov rax, 1
+        mov rdi, 1
+        lea rsi, [rel __str_asm]
+        mov rdx, 22
+        syscall
+    }
+}
+
+// ─── Asosiy dastur ───────────────────────────────────────
+
+fn _start() {
+
+    // 1. Oddiy salom
+    line1: ptr = "================================\n"
+    write(1, line1, 33)
+
+    hi: ptr = "  Salom, Neon K-0 Dunyosi!\n"
+    write(1, hi, 28)
+
+    write(1, line1, 33)
+    newline()
+
+    // 2. Har xil xabarlarga syscall
+    msg_a: ptr = "  [1] write() macro — fd=1 (stdout)\n"
+    write(1, msg_a, 37)
+
+    msg_b: ptr = "  [2] print() funksiya orqali\n"
+    print(msg_b, 31)
+
+    msg_c: ptr = "  [3] eprint() — fd=2 (stderr)\n"
+    eprint(msg_c, 32)
+
+    newline()
+
+    // 3. Bir necha qator ketma-ket
+    write(1, "  Neon  ", 8)
+    write(1, "K-0  ",   5)
+    write(1, "system  ", 8)
+    write(1, "language\n", 9)
+
+    newline()
+
+    // 4. Inline ASM bilan to'g'ridan syscall
+    msg_d: ptr = "  [4] Inline ASM syscall:\n"
+    write(1, msg_d, 26)
+
+    asm {
+        mov rax, 1
+        mov rdi, 1
+        lea rsi, [rel __str_1]
+        mov rdx, 28
+        syscall
+    }
+
+    newline()
+
+    // 5. Tugash xabari
+    done: ptr = "  exit(0) — Dastur yakunlandi.\n"
+    write(1, done, 32)
+
+    write(1, line1, 33)
+
+    // 6. Syscall orqali chiqish
+    exit(0)
+}

@@ -1,0 +1,187 @@
+// ─────────────────────────────────────────────────────────────
+// Neon K-0 Example Programs
+// ─────────────────────────────────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 1: Hello World (using syscall wrapper)
+// ═══════════════════════════════════════════════════════════════
+
+macro write(fd, buf, size) {
+    rax = 1
+    rdi = fd
+    rsi = buf
+    rdx = size
+    syscall
+}
+
+macro exit(code) {
+    rax = 60
+    rdi = code
+    syscall
+}
+
+fn _start() {
+    msg: ptr = "Hello, Neon K-0!\n"
+    write(1, msg, 18)
+    exit(0)
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 2: Arithmetic functions
+// ═══════════════════════════════════════════════════════════════
+
+fn add(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+fn mul(a: i64, b: i64) -> i64 {
+    return a * b
+}
+
+fn max(a: i64, b: i64) -> i64 {
+    if a > b {
+        return a
+    }
+    return b
+}
+
+fn abs_val(x: i64) -> i64 {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 3: Loop and counter
+// ═══════════════════════════════════════════════════════════════
+
+fn sum_to(n: i64) -> i64 {
+    acc: i64 = 0
+    i: i64 = 0
+    while i <= n {
+        acc = acc + i
+        i += 1
+    }
+    return acc
+}
+
+fn factorial(n: i64) -> i64 {
+    result: i64 = 1
+    i: i64 = 2
+    while i <= n {
+        result = result * i
+        i += 1
+    }
+    return result
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 4: Structs
+// ═══════════════════════════════════════════════════════════════
+
+struct Point {
+    x: i64
+    y: i64
+}
+
+struct Process {
+    pid: i32
+    state: i32
+    priority: i32
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 5: Low-level function
+// ═══════════════════════════════════════════════════════════════
+
+fn fast_add {
+    rax = rdi + rsi
+    ret
+}
+
+fn fast_mul {
+    rax = rdi
+    rax = rax * rsi
+    ret
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 6: Macros
+// ═══════════════════════════════════════════════════════════════
+
+macro inc(x) {
+    x = x + 1
+}
+
+macro dec(x) {
+    x = x - 1
+}
+
+macro swap(a, b) {
+    tmp: i64 = a
+    a = b
+    b = tmp
+}
+
+macro repeat(n, block) {
+    i: i32 = 0
+    while i < n {
+        block
+        i += 1
+    }
+}
+
+macro assert_nonzero(val) {
+    if val == 0 {
+        rax = 60
+        rdi = 1
+        syscall
+    }
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 7: Inline assembly
+// ═══════════════════════════════════════════════════════════════
+
+fn raw_exit(code: i64) {
+    asm {
+        mov rax, 60
+        mov rdi, rdi
+        syscall
+    }
+}
+
+fn cpuid_vendor() {
+    asm {
+        mov rax, 0
+        cpuid
+    }
+    // rbx, rcx, rdx contain vendor string
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EXAMPLE 8: Kernel-style memory operations
+// ═══════════════════════════════════════════════════════════════
+
+fn memset(dst: ptr, val: i8, count: i64) {
+    i: i64 = 0
+    while i < count {
+        // *dst = val  (simplified)
+        i += 1
+    }
+}
+
+fn memcpy(dst: ptr, src: ptr, count: i64) {
+    i: i64 = 0
+    while i < count {
+        i += 1
+    }
+}

@@ -1,0 +1,198 @@
+// ═══════════════════════════════════════════════════════════
+//  Neon K-0 (Kernel Zero) — To'liq namuna dastur
+//  Fayl: demo.ast
+//  Ishga tushirish:
+//    python compiler.py demo.ast --emit-asm -v
+// ═══════════════════════════════════════════════════════════
+
+// ─── Struct ta'riflari ───────────────────────────────────────
+struct Point {
+    x: i64
+    y: i64
+}
+
+struct Process {
+    pid:      i32
+    state:    i32
+    priority: i32
+}
+
+// ─── Macro'lar (compile-time, zero runtime cost) ─────────────
+
+macro write(fd, buf, size) {
+    rax = 1
+    rdi = fd
+    rsi = buf
+    rdx = size
+    syscall
+}
+
+macro exit(code) {
+    rax = 60
+    rdi = code
+    syscall
+}
+
+macro inc(x) {
+    x = x + 1
+}
+
+macro dec(x) {
+    x = x - 1
+}
+
+// ─── High-level funksiyalar ───────────────────────────────────
+
+// Faktorial hisoblash (iterativ)
+fn factorial(n: i64) -> i64 {
+    result: i64 = 1
+    i: i64 = 2
+    while i <= n {
+        result = result * i
+        inc(i)
+    }
+    return result
+}
+
+// Ikki sonning maksimumi
+fn max(a: i64, b: i64) -> i64 {
+    if a > b {
+        return a
+    }
+    return b
+}
+
+// Mutlaq qiymat
+fn abs_val(x: i64) -> i64 {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+
+// Fibonacci (rekursiv)
+fn fib(n: i64) -> i64 {
+    if n <= 1 {
+        return n
+    }
+    a: i64 = fib(n - 1)
+    b: i64 = fib(n - 2)
+    return a + b
+}
+
+// Ikki sonni qo'shish
+fn add(a: i64, b: i64) -> i64 {
+    return a + b
+}
+
+// Sonni kvadratga ko'tarish
+fn square(x: i64) -> i64 {
+    return x * x
+}
+
+// ─── Low-level funksiyalar (to'g'ridan register bilan) ────────
+
+// Registrlar orqali tez qo'shish (System V ABI: rdi, rsi → rax)
+fn fast_add {
+    rax = rdi + rsi
+    ret
+}
+
+// Registrlar orqali tez ko'paytirish
+fn fast_mul {
+    rax = rdi
+    rax = rax * rsi
+    ret
+}
+
+// ─── Inline Assembly namunasi ─────────────────────────────────
+
+fn raw_exit_ok() {
+    asm {
+        mov rax, 60
+        xor rdi, rdi
+        syscall
+    }
+}
+
+// ─── Asosiy kirish nuqtasi ────────────────────────────────────
+
+fn _start() {
+    // --- Salom xabari ---
+    banner: ptr = "================================\n"
+    write(1, banner, 33)
+
+    hello: ptr = "  Neon K-0 (Kernel Zero) v0.1\n"
+    write(1, hello, 31)
+
+    write(1, banner, 33)
+
+    // --- Faktorial ---
+    msg1: ptr = "\n[1] factorial(7) = hisoblandi\n"
+    write(1, msg1, 31)
+
+    f: i64 = factorial(7)
+    // f = 5040
+
+    // --- Max ---
+    msg2: ptr = "[2] max(42, 99)  = hisoblandi\n"
+    write(1, msg2, 31)
+
+    m: i64 = max(42, 99)
+    // m = 99
+
+    // --- Abs ---
+    msg3: ptr = "[3] abs(-314)    = hisoblandi\n"
+    write(1, msg3, 31)
+
+    a: i64 = abs_val(-314)
+    // a = 314
+
+    // --- Fib ---
+    msg4: ptr = "[4] fib(10)      = hisoblandi\n"
+    write(1, msg4, 31)
+
+    fb: i64 = fib(10)
+    // fb = 55
+
+    // --- Square ---
+    msg5: ptr = "[5] square(13)   = hisoblandi\n"
+    write(1, msg5, 31)
+
+    sq: i64 = square(13)
+    // sq = 169
+
+    // --- Low-level fast functions ---
+    msg6: ptr = "[6] fast_add/mul = hisoblandi\n"
+    write(1, msg6, 31)
+
+    // --- Loop namunasi ---
+    msg7: ptr = "[7] loop 1..5    = hisoblandi\n"
+    write(1, msg7, 31)
+
+    i: i64 = 0
+    while i < 5 {
+        inc(i)
+    }
+    // i = 5
+
+    // --- Pointer namunasi ---
+    msg8: ptr = "[8] pointer ops  = hisoblandi\n"
+    write(1, msg8, 31)
+
+    // --- Tugatish ---
+    newline: ptr = "\n"
+    write(1, newline, 1)
+
+    done: ptr = "  Barcha hisob-kitoblar muvaffaqiyatli!\n"
+    write(1, done, 40)
+
+    write(1, banner, 33)
+
+    bye: ptr = "  exit(0) — dastur yakunlandi.\n"
+    write(1, bye, 31)
+
+    write(1, banner, 33)
+
+    exit(0)
+}
